@@ -1,0 +1,144 @@
+body {
+  font-family: "Poppins", sans-serif;
+  background-color: #f8f9fa;
+}
+
+.wrapper {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Sidebar Styling */
+.sidebar {
+  width: 260px;
+  background-color: #ffffff;
+  padding: 1.5rem;
+  transition: all 0.3s;
+}
+
+.sidebar-header {
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: #333;
+  margin-bottom: 2rem;
+}
+
+.sidebar-header span {
+  font-weight: 400;
+  font-size: 0.8rem;
+  display: block;
+  color: #6c757d;
+}
+
+.sidebar .nav-link {
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #6c757d;
+  border-radius: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.sidebar .nav-link.active,
+.sidebar .nav-link:hover {
+  background-color: #f0f2f5;
+  color: #212529;
+}
+
+/* Main Content Styling */
+.main-content {
+  flex-grow: 1;
+  padding: 2rem;
+  overflow-y: auto;
+}
+
+.top-bar {
+  margin-bottom: 2rem;
+}
+
+.top-bar h1 {
+  font-weight: 700;
+}
+
+/* Card Styling */
+.card {
+  border: none;
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  height: 100%;
+}
+
+.card-title-sm {
+  color: #6c757d;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.card-value {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.mqtt-status .dot {
+  height: 12px;
+  width: 12px;
+  background-color: #198754;
+  border-radius: 50%;
+  display: inline-block;
+  margin-left: 0.5rem;
+}
+
+.image-card {
+  position: relative;
+}
+
+.image-card img {
+  border-radius: 1rem;
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+}
+
+.image-card .dropdown-container {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+}
+
+.image-card .form-select {
+  background-color: rgba(255, 255, 255, 0.9);
+  border: none;
+  font-weight: 600;
+}
+
+.status-card {
+  background-color: #a7f3d0; /* Light Green */
+  color: #004d25;
+}
+
+.status-card h5 {
+  font-weight: 600;
+}
+
+/* Chart Styling */
+#activityChart {
+  max-height: 250px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .wrapper {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+  }
+}
+
+#historyChart {
+  max-width: 100%;
+}

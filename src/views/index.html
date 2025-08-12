@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FEAS - Flood Early Alert System</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="/socket.io/socket.io.js"></script>
+  </head>
+
+  <body>
+    <div class="wrapper">
+      <nav class="sidebar">
+        <div class="sidebar-header">
+          FEAS
+          <span>Flood Early Alert Sytem</span>
+        </div>
+
+        <ul class="nav flex-column">
+          <li class="nav-item">
+            <a class="nav-link active" href="#">
+              <i class="bi bi-file-earmark-bar-graph-fill me-2"></i> Reports
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">
+              <i class="bi bi-question-circle-fill me-2"></i> Support
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">
+              <i class="bi bi-play-circle-fill me-2"></i> Get Started
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="main-content">
+        <div class="top-bar d-flex justify-content-between align-items-center">
+          <h1>Reports</h1>
+          <button class="btn btn-light bg-white">
+            <i class="bi bi-download me-2"></i>Download
+          </button>
+        </div>
+
+        <div class="container-fluid p-0 mt-4">
+          <div class="row mb-4">
+            <div class="col-12">
+              <div class="card image-card p-2">
+                <div class="dropdown-container">
+                  <select class="form-select" aria-label="Lokasi Prototype">
+                    <option selected>Lokasi: Prototype</option>
+                    <option value="1">Lokasi: Ciliwung</option>
+                    <option value="2">Lokasi: Katulampa</option>
+                  </select>
+                </div>
+                <img
+                  src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2070&auto=format&fit=crop"
+                  alt="River Landscape"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-lg-4 col-md-6">
+              <div class="card p-3">
+                <div class="card-body">
+                  <p class="card-title-sm">Timestamp</p>
+                  <p class="card-value">
+                    <span id="time">Loading...</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="card p-3">
+                <div class="card-body">
+                  <p class="card-title-sm">Ketinggian Sungai saat ini</p>
+                  <p class="card-value">
+                    <span id="value">--</span> <span class="fs-5">CM</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="card p-3">
+                <div class="card-body">
+                  <p class="card-title-sm">Level Status</p>
+                  <p class="card-value" id="alert-level">Menunggu Data</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="card p-3">
+                <div class="card-body">
+                  <p class="card-title-sm">MQTT Status</p>
+                  <p class="card-value d-flex align-items-center mqtt-status">
+                    <span id="mqtt-status-text">Connecting...</span>
+                    <span id="mqtt-status-dot" class="fs-5 dot grey"></span>
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="card p-3">
+                <div class="card-body">
+                  <p class="card-title-sm">Ketinggian Maksimum Hari ini</p>
+                  <p class="card-value">
+                    <span id="max-ketinggian">--</span>
+                    <span class="fs-5">CM</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="card p-3">
+                <div class="card-body">
+                  <p class="card-title-sm">Ketinggian Minimum Hari ini</p>
+                  <p class="card-value">
+                    <span id="min-ketinggian">--</span>
+                    <span class="fs-5">CM</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-lg-4">
+              <div class="card p-3 status-card" id="status-card">
+                <div class="card-body">
+                  <p class="card-title-sm">Keadaan Sungai</p>
+                  <p class="fw-bold mt-3" id="status-description">
+                    Menunggu data...
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-8">
+              <div class="card p-3">
+                <div class="card-body">
+                  <div
+                    class="d-flex justify-content-between align-items-center mb-3"
+                  >
+                    <h5 class="card-title mb-0 fw-bold">Activity</h5>
+                  </div>
+                  <p class="card-title-sm">
+                    Grafik Ketinggian Air Sungai (10 Data Terakhir)
+                  </p>
+                  <canvas id="sensorChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      const socket = io();
+
+      // --- DOM Elements ---
+      const timeEl = document.getElementById("time");
+      const valueEl = document.getElementById("value");
+      const alertLevelEl = document.getElementById("alert-level");
+      const statusDescriptionEl = document.getElementById("status-description");
+      const statusCardEl = document.getElementById("status-card");
+      const mqttStatusTextEl = document.getElementById("mqtt-status-text");
+      const mqttStatusDotEl = document.getElementById("mqtt-status-dot");
+
+      // ✅ Mapping yang sama dengan backend
+      const statusMapping = {
+        0: "Aman",
+        1: "Waspada",
+        2: "Siaga",
+        3: "Bahaya",
+      };
+
+      const statusColorMapping = {
+        0: "status-aman",
+        1: "status-waspada",
+        2: "status-siaga",
+        3: "status-bahaya",
+      };
+
+      // --- Chart Configuration ---
+      const maxPoints = 10;
+      const labels = [];
+      const dataPoints = [];
+      const ctx = document.getElementById("sensorChart").getContext("2d");
+      const sensorChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: "Ketinggian Air (CM)",
+              data: dataPoints,
+              fill: true,
+              backgroundColor: "rgba(54, 162, 235, 0.2)",
+              borderColor: "rgba(54, 162, 235, 1)",
+              tension: 0.2,
+            },
+          ],
+        },
+        options: {
+          scales: {
+            y: { beginAtZero: true },
+          },
+        },
+      });
+
+      function formatTimeOnly(timestamp) {
+        return new Date(timestamp).toLocaleTimeString("id-ID");
+      }
+
+      function formatFullTimestamp(timestamp) {
+        return new Date(timestamp).toLocaleString("id-ID", { hour12: false });
+      }
+
+      function addDataToChart(timestamp, value) {
+        if (labels.length >= maxPoints) {
+          labels.shift();
+          dataPoints.shift();
+        }
+        labels.push(formatTimeOnly(timestamp));
+        dataPoints.push(Number(value));
+        sensorChart.update();
+      }
+
+      // ✅ Fungsi updateUI yang disinkronisasi dengan backend
+      function updateUI(timestamp, ketinggianAir, statusInteger) {
+        // Convert status integer to text using same mapping as backend
+        const statusText = statusMapping[statusInteger] || "Tidak Diketahui";
+
+        timeEl.textContent = formatFullTimestamp(timestamp);
+        valueEl.textContent = ketinggianAir;
+        alertLevelEl.textContent = statusText;
+
+        let description = "";
+        switch (statusInteger) {
+          case 0:
+            description = `Ketinggian air ${ketinggianAir} cm. Kondisi saat ini AMAN terkendali.`;
+            break;
+          case 1:
+            description = `Ketinggian air ${ketinggianAir} cm. Masyarakat di sekitar sungai harap WASPADA.`;
+            break;
+          case 2:
+            description = `Ketinggian air ${ketinggianAir} cm. Status SIAGA! Bersiap untuk kemungkinan evakuasi.`;
+            break;
+          case 3:
+            description = `Ketinggian air ${ketinggianAir} cm. Status BAHAYA! Segera lakukan evakuasi ke tempat aman!`;
+            break;
+          default:
+            description = "Status tidak diketahui.";
+        }
+        statusDescriptionEl.textContent = description;
+
+        // Update warna kartu status
+        statusCardEl.className = "card p-3 status-card"; // Reset class
+        const colorClass = statusColorMapping[statusInteger];
+        if (colorClass) {
+          statusCardEl.classList.add(colorClass);
+        }
+      }
+
+      // --- Handle Socket.IO Events ---
+      socket.on("connect", () => {
+        console.log("Connected to server");
+        mqttStatusTextEl.textContent = "Connected";
+        mqttStatusDotEl.className = "fs-5 dot";
+      });
+
+      socket.on("disconnect", () => {
+        console.log("Disconnected from server");
+        mqttStatusTextEl.textContent = "Disconnected";
+        mqttStatusDotEl.className = "fs-5 dot grey";
+      });
+
+      // ✅ Handle data dari socket sesuai struktur backend yang sudah diperbaiki
+      socket.on("sensorData", function (payload) {
+        console.log("Received socket data:", payload);
+        try {
+          // Struktur baru: { data: {...}, timestamp: "..." }
+          if (payload.data && payload.timestamp) {
+            const { ketinggian_air, status_siaga } = payload.data;
+
+            // Gunakan timestamp dari database yang sudah diformat
+            updateUI(payload.timestamp, ketinggian_air, status_siaga);
+            addDataToChart(payload.timestamp, ketinggian_air);
+          }
+        } catch (error) {
+          console.error("Error handling socket data:", error);
+        }
+      });
+
+      // --- Load Initial Data on Page Load ---
+      async function loadInitialData() {
+        try {
+          const response = await fetch("/api/sensor-data");
+          if (!response.ok)
+            throw new Error(`HTTP error! status: ${response.status}`);
+          const data = await response.json();
+
+          console.log("Loaded initial data:", data);
+
+          labels.length = 0;
+          dataPoints.length = 0;
+
+          // Data dari API sudah dalam urutan DESC, kita perlu reverse untuk chart
+          data.reverse().forEach((item) => {
+            addDataToChart(item.timestamp, item.ketinggian_air);
+          });
+
+          // ✅ Update UI dengan data terbaru dari API
+          if (data.length > 0) {
+            const latest = data[data.length - 1];
+            // Data dari database menggunakan kolom 'status' yang berisi integer
+            updateUI(latest.timestamp, latest.ketinggian_air, latest.status);
+          }
+        } catch (err) {
+          console.error("Error fetching initial sensor data:", err);
+          statusDescriptionEl.textContent =
+            "Gagal memuat data awal dari server.";
+        }
+      }
+
+      async function loadStatsToday() {
+        try {
+          const response = await fetch("/api/stats-today");
+          if (!response.ok)
+            throw new Error(`HTTP error! status: ${response.status}`);
+
+          const data = await response.json();
+          console.log("Loaded stats today:", data);
+
+          document.getElementById("max-ketinggian").textContent =
+            data.max_ketinggian ?? "--";
+          document.getElementById("min-ketinggian").textContent =
+            data.min_ketinggian ?? "--";
+        } catch (error) {
+          console.error("Failed to load today's stats:", error);
+          document.getElementById("max-ketinggian").textContent = "--";
+          document.getElementById("min-ketinggian").textContent = "--";
+        }
+      }
+
+      // --- Initialize ---
+      document.addEventListener("DOMContentLoaded", () => {
+        console.log("DOM loaded, initializing...");
+        loadInitialData();
+        loadStatsToday();
+      });
+    </script>
+  </body>
+</html>
